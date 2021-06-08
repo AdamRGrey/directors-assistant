@@ -1,4 +1,5 @@
 ﻿using System;
+using Microsoft.Extensions.Configuration;
 
 namespace directors_assistant
 {
@@ -6,7 +7,11 @@ namespace directors_assistant
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("Hello World!");
+            var config = new ConfigurationBuilder()
+                .AddJsonFile("appsettings.json", true, true)
+                .Build();
+            var name = config["name"];
+            Console.WriteLine($"Hello {name}!");
         }
     }
 }
