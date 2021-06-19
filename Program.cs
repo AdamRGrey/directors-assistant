@@ -1,74 +1,45 @@
-﻿using Confluent.Kafka;
-using Microsoft.Extensions.Configuration;
+﻿using franz;
+using Newtonsoft.Json;
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace directors_assistant
 {
     class Program
     {
-        static void Main(string[] args)
-        {
-
-            var config = new ConfigurationBuilder()
-                .AddJsonFile("appsettings.json", true, true)
-                .Build();
-
-            Library.Load(config["kafka location"]);
-            var producerConfig = new ProducerConfig
-            {
-                BootstrapServers = config["bootstrap servers"]
-            };
-            var consumerConfig = new ConsumerConfig
-            {
-                BootstrapServers = config["bootstrap servers"],
-                GroupId = config["handling group"],
-            };
-
-            using (var producer = new ProducerBuilder<Null, string>(producerConfig).Build())
-            {
-                try
+        public static Config conf;
+        public static Telefranz telefranz;
+        static async Task Main(string[] args)
+        {            
+            conf = JsonConvert.DeserializeObject<Config>(File.ReadAllText("appsettings.json"));
+            telefranz = new Telefranz(conf.name, conf.bootstrap_servers, conf.kafka_location, 
+                new List<string>(){"proof_of_concept"});
+            telefranz.addHandler((silver_messages.directorial.execute_command ec) => {
+                Console.WriteLine("for FUCK'S sake");
+                Console.WriteLine(JsonConvert.SerializeObject(ec));
+                if(ec.command == "proof_of_concept")
                 {
-                    producer.Produce(config["topic"], new Message<Null, string> { Value = "" + config["handling group"] });
+                    Console.WriteLine("it's a POC");
+                    var content = new StringContent("{\"username\": \"" + conf.name +"\", \"content\": \"hi\"}");
+                    var client = new HttpClient();
+                    client.DefaultRequestHeaders.Add("Content-Type", "application/json");
+                    client.PostAsync("super secret url", 
+                    content);
+                    Console.WriteLine("I'm P-O-C, I'm dyn-o-mite");
                 }
-                catch (ProduceException<Null, string> e)
-                {
-                    Console.WriteLine($"Delivery failed: {e.Error.Reason}");
-                }
+                Console.WriteLine("it's not a proof of concept call");
+            });
+            Console.WriteLine("off we go");
+            telefranz.StartListening();
 
-
-
-                using (var consumer = new ConsumerBuilder<Ignore, string>(consumerConfig).Build())
-                {
-                    consumer.Subscribe(config["topic"]);
-
-                    CancellationTokenSource cts = new CancellationTokenSource();
-                    Console.CancelKeyPress += (_, e) =>
-                    {
-                        e.Cancel = true; // prevent the process from terminating.
-                        cts.Cancel();
-                    };
-                    try
-                    {
-                        while (true)
-                        {
-                            try
-                            {
-                                var cr = consumer.Consume(cts.Token);
-                                Console.WriteLine($"Consumed message '{cr.Message.Value}' at: '{cr.TopicPartitionOffset}'.");
-                            }
-                            catch (ConsumeException e)
-                            {
-                                Console.WriteLine($"Error occured: {e.Error.Reason}");
-                            }
-                        }
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        consumer.Close();
-                    }
-                }
-            }
+            await Task.Delay(20000);
+            Console.WriteLine("alright fuck it");
         }
     }
 }
