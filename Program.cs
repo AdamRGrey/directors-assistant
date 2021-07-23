@@ -22,8 +22,7 @@ namespace directors_assistant
         {
             conf = JsonConvert.DeserializeObject<Config>(File.ReadAllText("appsettings.json"));
             telefranz = new Telefranz(conf.name, conf.bootstrap_servers, 
-                conf.commands.Select(c => c.name).ToList(),
-                conf.checks.Select(c => c.name).ToList());
+                conf.commands.Select(c => c.name).ToList());
             telefranz.addHandler((silver_messages.directorial.execute_command ec) =>
             {
                 var matchedCommands = conf.commands.Where(c => c.name == ec.command)?.ToList();
@@ -52,9 +51,6 @@ namespace directors_assistant
                         }
                     }
                 }
-            });
-            telefranz.addHandler((silver_messages.directorial.execute_check ec) => {
-                //TODO
             });
             await Task.Delay(1000);
             telefranz.ProduceMessage(new silver_messages.global.sound_off());
