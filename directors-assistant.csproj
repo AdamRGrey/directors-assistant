@@ -13,7 +13,7 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" Version="5.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="5.0.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
-    <PackageReference Include="silvermeddlists.franz" Version="0.0.3" />
+    <PackageReference Include="silvermeddlists.franz" Version="0.0.5" />
   </ItemGroup>
 
   <ItemGroup>
