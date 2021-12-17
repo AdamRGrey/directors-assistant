@@ -9,5 +9,6 @@ public class Config
     {
         public string name { get; set; }
         public string shell { get; set; }
+        public List<string> args { get; set; }
     }
 }
