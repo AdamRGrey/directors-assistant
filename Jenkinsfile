@@ -7,7 +7,8 @@ pipeline {
         stage('Build') {
             steps {
                 echo 'Building..'
-                sh 'dotnet publish --configuration Release --output PUBLISH'
+                sh 'dotnet publish --configuration Release --output PUBLISH-linux --os linux'
+                sh 'dotnet publish --configuration Release --output PUBLISH-windows --os windows'
             }
         }
     }
