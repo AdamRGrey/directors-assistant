@@ -34,10 +34,10 @@ namespace directors_assistant
                         Console.WriteLine($"executing {cmd.name}{(ec.args != null ? ", given args " + string.Join(' ', ec.args) : "")} with timeout {ec.timeout}");
 
                         var cmdAndArgs = cmd.shell.Split(' ');
-                        var justArgs = cmdAndArgs.Skip(1).ToList();
-                        if(ec.args?.Count > 0)
+                        var justArgs = string.Join(' ', cmdAndArgs.Skip(1).ToList());
+                        if(!string.IsNullOrWhiteSpace(ec.args))
                         {
-                            justArgs.AddRange(ec.args);
+                            justArgs += ec.args;
                         }
                         var commandPath = cmdAndArgs[0];
                         var commandArguments = String.Join(' ', justArgs);
