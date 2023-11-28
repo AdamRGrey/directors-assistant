@@ -37,7 +37,7 @@ namespace directors_assistant
                         var justArgs = string.Join(' ', cmdAndArgs.Skip(1).ToList());
                         if(!string.IsNullOrWhiteSpace(ec.args))
                         {
-                            justArgs += ec.args;
+                            justArgs += " " + ec.args;
                         }
                         var commandPath = cmdAndArgs[0];
                         var commandArguments = String.Join(' ', justArgs);
