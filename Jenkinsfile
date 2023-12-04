@@ -4,7 +4,6 @@ pipeline {
         stage('clean old'){
             steps{
                 sh 'rm -rf bin obj'
-                cleanWs()
             }
         }
         stage('linux') {
