@@ -1,12 +1,10 @@
 pipeline {
     agent any
-    tools {
-        dotnetsdk 'dotnet7'
-    }
     stages {
         stage('clean old'){
             steps{
                 sh 'rm -rf bin obj'
+                cleanWs()
             }
         }
         stage('linux') {
